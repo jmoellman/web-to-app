@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Web to App</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6470;--line:#e1e4e9;--acc:#0a63ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#171a1f;--ink:#f0f2f5;--mute:#9aa2ae;--line:#2a2f37;--acc:#4d8dff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+main{max-width:600px;margin:0 auto}
+h1{font-size:26px;margin:8px 0 4px}.sub,.hint{color:var(--mute)}.hint{font-size:14px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input[type=text],input[type=url]{width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button,a.btn{display:inline-block;font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;text-decoration:none;cursor:pointer}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.sw{display:inline-block;width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;margin:0 6px 6px 0}.sw[aria-pressed=true]{border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.icon{width:72px;height:72px;border-radius:17px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.3)}.icon canvas{width:100%;height:100%}
+.pv{display:flex;gap:14px;align-items:center}
+.msg{font-size:14px;color:#12805c;min-height:20px;margin-top:6px}.msg.e{color:#d6336c}
+ol{padding-left:20px}li{margin:6px 0}
+#res{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Web to App</h1>
+<p class="sub">Make any website open from your iPhone Home Screen like an app. Do this in Safari.</p>
+
+<section class="card">
+  <label for="url">Website address</label>
+  <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="name">App name</label>
+  <input id="name" type="text" maxlength="20" value="Meetings">
+  <label>Icon color</label>
+  <div id="sws"></div>
+  <div class="pv"><div class="icon"><canvas id="cv" width="180" height="180"></canvas></div><span class="hint">Icon preview</span></div>
+  <div class="row"><button id="go">Make my app</button></div>
+  <div class="msg e" id="err"></div>
+</section>
+
+<section class="card" id="res">
+  <h2 style="margin:0 0 6px;font-size:18px">Your app is ready</h2>
+  <ol>
+    <li>Tap <b>Open my app</b> below.</li>
+    <li>Tap the <b>Share</b> button in Safari.</li>
+    <li>Tap <b>Add to Home Screen</b>, leave <b>Open as Web App</b> on, tap <b>Add</b>.</li>
+  </ol>
+  <div class="row"><a class="btn" id="open" href="#">Open my app</a><button class="sec" id="cp">Copy link</button></div>
+  <div class="msg" id="ok"></div>
+  <p class="hint">Prefer a profile? <a id="prof" href="#">Install as profile</a>. Safari asks to allow it, then go to Settings, tap Profile Downloaded, and tap Install.</p>
+</section>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var COLORS=['#0a63ff','#e5484d','#12a150','#f5a623','#8e4ec6','#111827','#e93d82','#0d9488'],color=COLORS[0],link='';
+  function norm(v){v=(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;try{return new URL(v).href}catch(e){return ''}}
+  function draw(){var x=$('cv').getContext('2d');x.fillStyle=color;x.fillRect(0,0,180,180);var g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='700 104px -apple-system,Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(Array.from($('name').value.trim()||'A')[0].toUpperCase(),90,98)}
+  COLORS.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c;b.setAttribute('aria-pressed',i===0);b.setAttribute('aria-label','Color '+c);b.onclick=function(){color=c;[].forEach.call($('sws').children,function(s){s.setAttribute('aria-pressed',s===b)});draw()};$('sws').appendChild(b)});
+  $('name').addEventListener('input',draw);draw();
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function uuid(){return crypto.randomUUID().toUpperCase()}
+  $('go').onclick=function(){
+    var u=norm($('url').value),n=$('name').value.trim()||'App';
+    if(!u){$('err').textContent='Enter the website address first.';return}
+    $('err').textContent='';
+    var base=location.href.replace(/[^\/]*$/,'')+'app.html';
+    link=base+'?u='+encodeURIComponent(u)+'&n='+encodeURIComponent(n)+'&c='+encodeURIComponent(color);
+    $('open').href=link;$('res').style.display='block';$('res').scrollIntoView({behavior:'smooth'});
+    var png=$('cv').toDataURL('image/png').split(',')[1],id='com.webtoapp.'+uuid().slice(0,8).toLowerCase();
+    var xml='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>FullScreen</key><true/><key>Icon</key><data>'+png+'</data><key>IsRemovable</key><true/><key>Label</key><string>'+esc(n)+'</string><key>PayloadDisplayName</key><string>'+esc(n)+'</string><key>PayloadIdentifier</key><string>'+id+'.clip</string><key>PayloadType</key><string>com.apple.webClip.managed</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer><key>Precomposed</key><true/><key>URL</key><string>'+esc(u)+'</string></dict></array><key>PayloadDisplayName</key><string>'+esc(n)+'</string><key>PayloadIdentifier</key><string>'+id+'</string><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer></dict></plist>';
+    var p=$('prof');if(p.dataset.u)URL.revokeObjectURL(p.dataset.u);
+    var bu=URL.createObjectURL(new Blob([xml],{type:'application/x-apple-aspen-config'}));p.dataset.u=bu;p.href=bu;p.download=n.replace(/\W+/g,'-')+'.mobileconfig';
+  };
+  $('cp').onclick=async function(){try{await navigator.clipboard.writeText(link);$('ok').className='msg';$('ok').textContent='Link copied.'}catch(e){$('ok').className='msg e';$('ok').textContent='Copy blocked. Use Open my app instead.'}};
+})();
+</script>
+</body>
+</html>

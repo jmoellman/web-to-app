@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>App</title>
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;background:#fff}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+#fb{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:none;background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;font:15px -apple-system,sans-serif;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+#fb a{color:#0a63ff;font-weight:600}
+</style>
+</head>
+<body>
+<iframe id="f" allow="clipboard-write; geolocation; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div id="fb">The page may not show here. <a id="out" href="#">Open it directly</a></div>
+<script>
+(function(){
+  var p=new URLSearchParams(location.search), u=p.get('u'), n=p.get('n')||'App', c=p.get('c')||'#0a63ff';
+  document.title=n;
+  var m=document.createElement('meta');m.name='apple-mobile-web-app-title';m.content=n;document.head.appendChild(m);
+  // icon: letter on a colour, drawn in the page so one site serves every app
+  try{
+    var cv=document.createElement('canvas');cv.width=cv.height=180;var x=cv.getContext('2d');
+    x.fillStyle=c;x.fillRect(0,0,180,180);
+    var g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,0,180,180);
+    x.fillStyle='#fff';x.font='700 104px -apple-system,Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillText(Array.from(n)[0].toUpperCase(),90,98);
+    document.querySelectorAll('link[rel=apple-touch-icon]').forEach(function(l){l.remove()});
+    var l=document.createElement('link');l.rel='apple-touch-icon';l.href=cv.toDataURL('image/png');document.head.appendChild(l);
+  }catch(e){}
+  var ok=false;try{ok=u&&/^https:\/\//i.test(u)}catch(e){}
+  if(!ok){document.body.innerHTML='<p style="font:16px -apple-system,sans-serif;padding:24px">No site address was given. Open the setup page and make a new link.</p>';return}
+  document.getElementById('f').src=u;
+  var o=document.getElementById('out');o.href=u;
+  setTimeout(function(){document.getElementById('fb').style.display='block'},6000);
+  document.getElementById('fb').addEventListener('click',function(e){if(e.target.tagName!=='A')this.style.display='none'});
+})();
+</script>
+</body>
+</html>
